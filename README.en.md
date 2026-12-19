@@ -12,6 +12,14 @@ Compared on 54 rows of fictional data, **there were 0 differences**.
 |---|---|
 | ![VBA code](docs/screenshots/1-vba.png) | ![Difference check result](docs/screenshots/3-diff-check.png) |
 
+| GAS version: "日報" (Daily report) menu | GAS version result (by staff) |
+|---|---|
+| ![GAS menu](docs/screenshots/2-gas-menu.png) | ![Summary by staff](docs/screenshots/2-gas-result.png) |
+
+The "集計" (Detail) sheet produced in Google Sheets:
+
+![Detail sheet](docs/screenshots/2-gas-detail.png)
+
 ## Who it is for
 
 - Companies that moved from Excel to Google Sheets and can no longer use their macros

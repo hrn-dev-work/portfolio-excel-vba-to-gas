@@ -12,6 +12,14 @@ Excelのマクロ（VBA）で動いていた「日報の集計」を、Googleス
 |---|---|
 | ![VBAのコード](docs/screenshots/1-vba.png) | ![差分チェックの結果](docs/screenshots/3-diff-check.png) |
 
+| GAS版のメニュー「日報」 | GAS版の結果（担当者別） |
+|---|---|
+| ![GAS版のメニュー](docs/screenshots/2-gas-menu.png) | ![担当者別の集計](docs/screenshots/2-gas-result.png) |
+
+Googleスプレッドシートで動かした「集計」シート（明細）：
+
+![集計シート](docs/screenshots/2-gas-detail.png)
+
 ## 誰向けか
 
 - ExcelからGoogleスプレッドシートに移って、今までのマクロが使えなくなった会社
