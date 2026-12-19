@@ -1,0 +1,11 @@
+{
+  "name": "portfolio-excel-vba-to-gas",
+  "private": true,
+  "description": "ExcelのVBAマクロ（日報集計）をGASへ移し、期待結果との差分0を確かめる（架空データ）",
+  "scripts": {
+    "test": "node test/run.js",
+    "push": "clasp push"
+  },
+  "author": "HRN",
+  "license": "MIT"
+}
