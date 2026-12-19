@@ -97,6 +97,8 @@ Googleスプレッドシートで動かした「集計」シート（明細）�
 
 ## テスト
 
+[![test](https://github.com/hrn-dev-work/portfolio-excel-vba-to-gas/actions/workflows/test.yml/badge.svg)](https://github.com/hrn-dev-work/portfolio-excel-vba-to-gas/actions/workflows/test.yml) [![secret-audit](https://github.com/hrn-dev-work/portfolio-excel-vba-to-gas/actions/workflows/secret-audit.yml/badge.svg)](https://github.com/hrn-dev-work/portfolio-excel-vba-to-gas/actions/workflows/secret-audit.yml)
+
 ```bash
 npm test
 ```

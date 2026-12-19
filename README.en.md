@@ -97,6 +97,8 @@ These are points where results easily change during migration. All are covered b
 
 ## Tests
 
+[![test](https://github.com/hrn-dev-work/portfolio-excel-vba-to-gas/actions/workflows/test.yml/badge.svg)](https://github.com/hrn-dev-work/portfolio-excel-vba-to-gas/actions/workflows/test.yml) [![secret-audit](https://github.com/hrn-dev-work/portfolio-excel-vba-to-gas/actions/workflows/secret-audit.yml/badge.svg)](https://github.com/hrn-dev-work/portfolio-excel-vba-to-gas/actions/workflows/secret-audit.yml)
+
 ```bash
 npm test
 ```

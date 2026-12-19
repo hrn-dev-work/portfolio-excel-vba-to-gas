@@ -1,3 +1,5 @@
+/* global SAMPLE_DATA, EXPECTED_DETAIL, EXPECTED_SUMMARY -- src/SampleData.gs で定義（GASではファイルをまたいで共有される） */
+
 /**
  * 日報集計（GAS版）
  * Excelマクロ src-vba/DailyReport.bas を移したもの。同じ入力で同じ結果になることを
@@ -15,7 +17,7 @@ var SUMMARY_HEADER = ['担当者', '日数', '合計時間', '合計件数', '�
 function toDate(v) {
   if (v instanceof Date) return v;
   if (Object.prototype.toString.call(v) === '[object Date]') return v; // 別の実行環境で作られた Date
-  var m = String(v).match(/^(\d{4})[\/-](\d{1,2})[\/-](\d{1,2})$/);
+  var m = String(v).match(/^(\d{4})[/-](\d{1,2})[/-](\d{1,2})$/);
   if (!m) throw new Error('日付として読めません: ' + v);
   return new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]));
 }
@@ -46,7 +48,13 @@ function clean(n) {
 }
 
 function formatDate(d) {
-  return d.getFullYear() + '/' + ('0' + (d.getMonth() + 1)).slice(-2) + '/' + ('0' + d.getDate()).slice(-2);
+  return (
+    d.getFullYear() +
+    '/' +
+    ('0' + (d.getMonth() + 1)).slice(-2) +
+    '/' +
+    ('0' + d.getDate()).slice(-2)
+  );
 }
 
 /**
@@ -62,27 +70,53 @@ function extractMonth(sheets, year, month) {
       if (row[0] === '' || row[0] === null) break;
       var d = toDate(row[0]);
       if (d.getFullYear() === year && d.getMonth() + 1 === month) {
-        out.push({ date: d, no: i + 1, name: sheet.name, client: row[1], work: row[2],
-                   hours: toNumber(row[3]), count: toNumber(row[4]) });
+        out.push({
+          date: d,
+          no: i + 1,
+          name: sheet.name,
+          client: row[1],
+          work: row[2],
+          hours: toNumber(row[3]),
+          count: toNumber(row[4]),
+        });
       }
     }
   });
   // 日付、担当No の順。Array.prototype.sort は安定ソート（V8）
-  out.sort(function (a, b) { return (a.date - b.date) || (a.no - b.no); });
+  out.sort(function (a, b) {
+    return a.date - b.date || a.no - b.no;
+  });
   return out;
 }
 
 /** 担当者ごとの合計。合計時間の多い順 */
 function summarize(detail, staffNames) {
   var list = staffNames.map(function (name) {
-    var mine = detail.filter(function (d) { return d.name === name; });
-    var hours = clean(mine.reduce(function (s, d) { return s + d.hours; }, 0));
-    var count = clean(mine.reduce(function (s, d) { return s + d.count; }, 0));
+    var mine = detail.filter(function (d) {
+      return d.name === name;
+    });
+    var hours = clean(
+      mine.reduce(function (s, d) {
+        return s + d.hours;
+      }, 0),
+    );
+    var count = clean(
+      mine.reduce(function (s, d) {
+        return s + d.count;
+      }, 0),
+    );
     var days = mine.length;
-    return { name: name, days: days, hours: hours, count: count,
-             avg: days > 0 ? vbaRound(hours / days, 1) : 0 };
+    return {
+      name: name,
+      days: days,
+      hours: hours,
+      count: count,
+      avg: days > 0 ? vbaRound(hours / days, 1) : 0,
+    };
   });
-  list.sort(function (a, b) { return b.hours - a.hours; });
+  list.sort(function (a, b) {
+    return b.hours - a.hours;
+  });
   return list;
 }
 
@@ -93,20 +127,34 @@ function detailToRows(detail) {
 }
 
 function summaryToRows(summary) {
-  return summary.map(function (s) { return [s.name, s.days, s.hours, s.count, s.avg]; });
+  return summary.map(function (s) {
+    return [s.name, s.days, s.hours, s.count, s.avg];
+  });
 }
 
 function buildMail(summary, year, month) {
   var lines = [year + '年' + month + '月の日報集計です。', ''];
   summary.forEach(function (s) {
-    lines.push(s.name + '：' + s.days + '日、' + s.hours + '時間、' + s.count + '件（1日平均 ' + s.avg + '時間）');
+    lines.push(
+      s.name +
+        '：' +
+        s.days +
+        '日、' +
+        s.hours +
+        '時間、' +
+        s.count +
+        '件（1日平均 ' +
+        s.avg +
+        '時間）',
+    );
   });
   return { subject: year + '年' + month + '月の日報集計', body: lines.join('\n') + '\n' };
 }
 
 /** 比べるために、セルの値を文字列にそろえる（日付は yyyy/mm/dd、数値は余分な 0 なし） */
 function cellText(v) {
-  if (v instanceof Date || Object.prototype.toString.call(v) === '[object Date]') return formatDate(v);
+  if (v instanceof Date || Object.prototype.toString.call(v) === '[object Date]')
+    return formatDate(v);
   if (typeof v === 'number') return String(clean(v));
   return String(v);
 }
@@ -119,7 +167,8 @@ function diffTables(expected, actual) {
   var diffs = [];
   var n = Math.max(expected.length, actual.length);
   for (var r = 0; r < n; r++) {
-    var e = expected[r] || [], a = actual[r] || [];
+    var e = expected[r] || [],
+      a = actual[r] || [];
     var m = Math.max(e.length, a.length);
     for (var c = 0; c < m; c++) {
       var et = e[c] === undefined ? '（なし）' : cellText(e[c]);
@@ -133,7 +182,8 @@ function diffTables(expected, actual) {
 // ---------- スプレッドシートとつなぐ部分 ----------
 
 function onOpen() {
-  SpreadsheetApp.getUi().createMenu('日報')
+  SpreadsheetApp.getUi()
+    .createMenu('日報')
     .addItem('集計を実行', 'runReport')
     .addItem('差分チェック（期待結果と比べる）', 'runDiffCheck')
     .addSeparator()
@@ -182,13 +232,24 @@ function runReport() {
   GmailApp.createDraft(settings.mailTo, mail.subject, mail.body); // 送信はしない
 
   var seconds = (Date.now() - started) / 1000;
-  ss.getSheetByName('設定').getRange('A4:B4').setValues([['前回の処理時間（秒）', seconds]]);
-  SpreadsheetApp.getUi().alert('集計しました（' + detail.length + '件、' + seconds + '秒）。\nGmailに下書きを作りました（送信はしていません）。');
+  ss.getSheetByName('設定')
+    .getRange('A4:B4')
+    .setValues([['前回の処理時間（秒）', seconds]]);
+  SpreadsheetApp.getUi().alert(
+    '集計しました（' +
+      detail.length +
+      '件、' +
+      seconds +
+      '秒）。\nGmailに下書きを作りました（送信はしていません）。',
+  );
 }
 
 function runDiffCheck() {
   var ss = SpreadsheetApp.getActive();
-  var pairs = [['期待_集計', '集計'], ['期待_担当者別', '担当者別']];
+  var pairs = [
+    ['期待_集計', '集計'],
+    ['期待_担当者別', '担当者別'],
+  ];
   var result = [['比べたシート', '行', '列', '期待結果', 'GAS版の結果']];
   var total = 0;
   pairs.forEach(function (p) {
@@ -196,7 +257,9 @@ function runDiffCheck() {
     var a = ss.getSheetByName(p[1]).getDataRange().getValues();
     var diffs = diffTables(e, a);
     total += diffs.length;
-    diffs.forEach(function (d) { result.push([p[1], d.row, d.col, d.expected, d.actual]); });
+    diffs.forEach(function (d) {
+      result.push([p[1], d.row, d.col, d.expected, d.actual]);
+    });
     if (!diffs.length) result.push([p[1], '', '', '一致（' + (e.length - 1) + '行）', '']);
   });
   var sh = getOrCreateSheet_(ss, '差分チェック');
@@ -211,10 +274,15 @@ function loadSampleData() {
   var ss = SpreadsheetApp.getActive();
   var settings = getOrCreateSheet_(ss, '設定');
   settings.clearContents();
-  settings.getRange('A1:B2').setValues([['集計する月', new Date(2026, 11, 1)], ['メールの宛先', 'manager@example.com']]);
+  settings.getRange('A1:B2').setValues([
+    ['集計する月', new Date(2026, 11, 1)],
+    ['メールの宛先', 'manager@example.com'],
+  ]);
   settings.getRange('B1').setNumberFormat('yyyy/mm');
   STAFF_SHEETS.forEach(function (name) {
-    var rows = SAMPLE_DATA[name].map(function (r) { return [r[0] === '' ? '' : toDate(r[0])].concat(r.slice(1)); });
+    var rows = SAMPLE_DATA[name].map(function (r) {
+      return [r[0] === '' ? '' : toDate(r[0])].concat(r.slice(1));
+    });
     writeTable_(getOrCreateSheet_(ss, name), ['日付', '取引先', '作業内容', '時間', '件数'], rows);
     ss.getSheetByName(name).getRange('A:A').setNumberFormat('yyyy/mm/dd');
   });
@@ -224,7 +292,18 @@ function loadSampleData() {
 }
 
 if (typeof module !== 'undefined') {
-  module.exports = { toDate: toDate, toNumber: toNumber, vbaRound: vbaRound, extractMonth: extractMonth,
-    summarize: summarize, detailToRows: detailToRows, summaryToRows: summaryToRows, buildMail: buildMail,
-    cellText: cellText, diffTables: diffTables, formatDate: formatDate, STAFF_SHEETS: STAFF_SHEETS };
+  module.exports = {
+    toDate: toDate,
+    toNumber: toNumber,
+    vbaRound: vbaRound,
+    extractMonth: extractMonth,
+    summarize: summarize,
+    detailToRows: detailToRows,
+    summaryToRows: summaryToRows,
+    buildMail: buildMail,
+    cellText: cellText,
+    diffTables: diffTables,
+    formatDate: formatDate,
+    STAFF_SHEETS: STAFF_SHEETS,
+  };
 }

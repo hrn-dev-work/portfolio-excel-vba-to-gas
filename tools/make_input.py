@@ -48,7 +48,7 @@ for name in STAFF:
         idx = next(i for i, r in enumerate(rows) if r[0] >= '2026/12/22')
         rows.insert(idx, ['', '', '', '', ''])
     with open(out / f'{name}.csv', 'w', newline='', encoding='utf-8') as f:
-        w = csv.writer(f)
+        w = csv.writer(f, lineterminator='\n')
         w.writerow(['日付', '取引先', '作業内容', '時間', '件数'])
         for r in rows:
             h = r[3]

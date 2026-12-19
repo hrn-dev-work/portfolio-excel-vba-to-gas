@@ -1,0 +1,6 @@
+* text=auto eol=lf
+
+# 移行元の現物（Excelに取り込む用）。Shift_JIS・CRLFのまま置く
+excel/*.bas -text
+*.xlsx binary
+*.png binary

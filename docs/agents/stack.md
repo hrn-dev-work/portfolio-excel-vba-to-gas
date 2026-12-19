@@ -15,3 +15,7 @@
 npm test
 python3 tools/make_expected.py 2026 12 && git diff --exit-code expected
 ```
+
+## Formatting and lint
+
+Prettier (`.prettierrc.json`) and ESLint `@eslint/js` recommended (`eslint.config.js`). CI runs `npm ci`, `npm run lint`, `npm run format:check`, `npm test`. Test names follow "〜のとき、〜になる".
